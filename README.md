@@ -27,7 +27,8 @@ docker build -t devops-quiz .
 docker run -p 8080:80 devops-quiz
 
 3. Open Browser  
-http://localhost:8080
+http://127.0.0.1:5500/index.html
+
 
 ## 🔐 Login
 User Password: devops@123  
