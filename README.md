@@ -1,32 +1,37 @@
-# DevOps CET Exam System
+# DEVOPS QUIZ SYSTEM
 
-This project is a web-based **Online Examination System** developed using HTML, CSS, JavaScript and Docker. It simulates a real CET (Common Entrance Test) environment with login, timer, question navigation, and result system.
+## 📌 Description
+This is a web-based DevOps Quiz System that simulates an online CET exam with timer, question navigation, result system, and admin panel.
 
----
+## 🚀 Features
+- Login System
+- Timer Based Exam
+- Question Palette
+- Save & Next / Review
+- Auto Submit
+- Result Display
+- Admin Panel
 
-## 📌 Features
-
-- User Login (Name, PRN, Email)
-- Secure Exam Access (Password Protected)
-- 20 MCQ Questions
-- 30 Minutes Timer
-- Question Palette (Navigation Panel)
-- Save & Next / Mark for Review
-- Auto Submit on Time End
-- Result Display with Score
-- Admin Panel to View/Delete Results
-- Data stored using LocalStorage
-
----
-
-## 🛠️ Technologies Used
-
+## 🛠️ Technologies
 - HTML
 - CSS
 - JavaScript
 - Docker
 - Nginx
 
----
+## 🐳 Docker Setup
+1. Build Image  
+docker build -t devops-quiz .
 
-## 📂 Project Structure
+2. Run Container  
+docker run -p 8080:80 devops-quiz
+
+3. Open Browser  
+http://localhost:8080
+
+## 🔐 Login
+User Password: devops@123  
+Admin Password: admin@123
+
+## 👩‍🎓 Student
+Darshana Mahendra Bhilare
