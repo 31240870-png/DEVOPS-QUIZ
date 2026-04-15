@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>DevOps CET Exam</title>
+
+<style>
+body{
+margin:0;
+font-family:Segoe UI;
+background:linear-gradient(to right,#87ceeb,#d3d3d3);
+}
+
+/* CENTER */
+.center{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+/* HEADER */
+.header{
+background:#002147;
+color:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+}
+
+/* CARD */
+.card{
+background:white;
+padding:30px;
+width:40%;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+/* QUIZ */
+.main{
+display:flex;
+height:90vh;
+background:white;
+}
+
+.left{
+width:70%;
+padding:20px;
+}
+
+.right{
+width:30%;
+background:#eef6ff;
+padding:20px;
+}
+
+.option{
+display:block;
+padding:12px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:5px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.btn{
+padding:10px 15px;
+margin:5px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+.save{background:#3498db;color:white;}
+.review{background:#f1c40f;}
+.submit{background:#007bff;color:white;}
+
+.palette{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:5px;
+}
+
+.qbtn{
+height:40px;
+background:#ccc;
+border:none;
+font-weight:bold;
+cursor:pointer;
+}
+
+.answered{background:#28a745;color:white;}
+.reviewed{background:#f1c40f;}
+
+table{width:100%;border-collapse:collapse;}
+th,td{border:1px solid #ccc;padding:8px;}
+th{background:#002147;color:white;}
+
+.deleteBtn{
+background:red;
+color:white;
+border:none;
+padding:5px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<div>DevOps CET | <span id="cname"></span></div>
+<div id="timer">30:00</div>
+</div>
+
+<!-- HOME -->
+<div id="topic" class="center">
+<div class="card">
+<h2>MCA Project</h2>
+<h3>DevOps CET Exam System</h3>
+<p>Darshana Mahendra Bhilare</p>
+<button onclick="goLogin()">Start</button>
+</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="center" style="display:none">
+<div class="card">
+<h2><b>Login</b></h2>
+
+<input id="name" placeholder="Enter Name"><br><br>
+<input id="prn" placeholder="Enter PRN Number"><br><br>
+<input id="email" type="email" placeholder="Enter Email ID"><br><br>
+<input id="password" type="password" placeholder="Password"><br><br>
+
+<button onclick="showInstructions()">Start Exam</button><br><br>
+<button onclick="goHome()">⬅ Back</button>
+
+<br><br>
+
+<input id="adminPass" type="password" placeholder="Admin Password"><br><br>
+<button onclick="showAdmin()">Admin Panel</button>
+</div>
+</div>
+
+<!-- INSTRUCTIONS -->
+<div id="instructions" class="center" style="display:none">
+<div class="card">
+<h2>Instructions</h2>
+<p>20 Questions | 30 Minutes</p>
+<p>✔ No negative marking</p>
+<p>🟩 Answered | 🟨 Review | ⬜ Not Answered</p>
+
+<button onclick="startExam()">Start Exam</button><br><br>
+<button onclick="goLogin()">⬅ Back</button>
+</div>
+</div>
+
+<!-- EXAM -->
+<div id="exam" class="main" style="display:none">
+
+<div class="left">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="btn save" onclick="saveNext()">Save & Next</button>
+<button class="btn review" onclick="markReview()">Mark Review</button>
+<button class="btn submit" onclick="submitExam()">Submit</button>
+</div>
+
+<div class="right">
+<h4>Legend</h4>
+<p>🟩 Answered</p>
+<p>🟨 Review</p>
+<p>⬜ Not Answered</p>
+
+<div id="palette" class="palette"></div>
+</div>
+
+</div>
+
+<!-- RESULT -->
+<div id="result" class="center" style="display:none">
+<div class="card" id="resultCard"></div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="center" style="display:none">
+<div class="card">
+<h2>Admin Panel</h2>
+<div id="adminData"></div>
+<button onclick="goLogin()">⬅ Back</button>
+</div>
+</div>
+
+<script>
+
+let userName="";
+let userPRN="";
+let userEmail="";
+let index=0;
+let answers=new Array(20).fill(null);
+let time=1800;
+let timerInterval;
+
+/* QUESTIONS */
+let questions=[
+{q:"What is DevOps?",o:["Culture","Tool","Language","OS"],a:0},
+{q:"Git command to copy repo?",o:["clone","push","pull","init"],a:0},
+{q:"Docker is?",o:["Container","VM","OS","IDE"],a:0},
+{q:"Kubernetes does?",o:["Orchestration","Coding","Testing","Storage"],a:0},
+{q:"CI stands for?",o:["Continuous Integration","Control Input","Code Init","None"],a:0},
+{q:"CD stands for?",o:["Continuous Delivery","Code Deploy","Both","None"],a:2},
+{q:"Git push does?",o:["Upload code","Download","Delete","None"],a:0},
+{q:"Cloud example?",o:["AWS","Word","Excel","Paint"],a:0},
+{q:"Dockerfile is?",o:["Config file","Image","Container","None"],a:0},
+{q:"Jenkins is?",o:["CI tool","OS","Language","DB"],a:0},
+{q:"Monitoring tool?",o:["Nagios","Git","Docker","None"],a:0},
+{q:"Ansible is?",o:["Config tool","DB","OS","None"],a:0},
+{q:"IaC means?",o:["Infra as Code","Input Code","Init Code","None"],a:0},
+{q:"Git init?",o:["Start repo","Push","Clone","None"],a:0},
+{q:"Rollback means?",o:["Undo","Delete","Stop","None"],a:0},
+{q:"Load balancing?",o:["Distribute load","Stop","Delete","None"],a:0},
+{q:"Container is?",o:["Light env","VM","DB","None"],a:0},
+{q:"Pipeline?",o:["Automation","Manual","None","Stop"],a:0},
+{q:"Version control?",o:["Git","Docker","AWS","None"],a:0},
+{q:"Deployment?",o:["Release app","Delete","Stop","None"],a:0}
+];
+
+/* NAVIGATION FIXED */
+function goHome(){
+document.getElementById("topic").style.display="flex";
+document.getElementById("login").style.display="none";
+document.getElementById("instructions").style.display="none";
+document.getElementById("exam").style.display="none";
+document.getElementById("result").style.display="none";
+document.getElementById("admin").style.display="none";
+}
+
+function goLogin(){
+document.getElementById("topic").style.display="none";
+document.getElementById("login").style.display="flex";
+document.getElementById("instructions").style.display="none";
+document.getElementById("exam").style.display="none";
+document.getElementById("result").style.display="none";
+document.getElementById("admin").style.display="none";
+}
+
+/* LOGIN */
+function showInstructions(){
+
+let n=document.getElementById("name").value.trim();
+let prn=document.getElementById("prn").value.trim();
+let email=document.getElementById("email").value.trim();
+let p=document.getElementById("password").value.trim();
+
+if(n===""){alert("Enter Name");return;}
+if(prn===""){alert("Enter PRN");return;}
+if(email===""){alert("Enter Email");return;}
+if(p!=="devops@123"){alert("Wrong Password");return;}
+
+userName=n;
+userPRN=prn;
+userEmail=email;
+
+document.getElementById("login").style.display="none";
+document.getElementById("instructions").style.display="flex";
+}
+
+/* START EXAM FIXED */
+function startExam(){
+
+document.getElementById("topic").style.display="none";
+document.getElementById("login").style.display="none";
+document.getElementById("instructions").style.display="none";
+document.getElementById("exam").style.display="flex";
+document.getElementById("result").style.display="none";
+document.getElementById("admin").style.display="none";
+
+document.getElementById("cname").innerText=userName;
+
+index=0;
+answers=new Array(20).fill(null);
+time=1800;
+
+createPalette();
+loadQuestion();
+startTimer();
+}
+
+/* TIMER */
+function startTimer(){
+
+clearInterval(timerInterval);
+
+timerInterval=setInterval(()=>{
+let m=Math.floor(time/60);
+let s=time%60;
+if(s<10)s="0"+s;
+
+document.getElementById("timer").innerText=m+":"+s;
+
+if(time<=300){
+document.getElementById("timer").style.color="red";
+}
+
+if(time<=0){
+clearInterval(timerInterval);
+submitExam();
+}
+
+time--;
+},1000);
+}
+
+/* LOAD */
+function loadQuestion(){
+let q=questions[index];
+document.getElementById("question").innerText=(index+1)+". "+q.q;
+
+let html="";
+q.o.forEach((opt,i)=>{
+let checked=answers[index]==i?"checked":"";
+html+=`<label class="option">
+<input type="radio" ${checked} onclick="selectOption(${i})"> ${opt}
+</label>`;
+});
+document.getElementById("options").innerHTML=html;
+}
+
+/* SELECT */
+function selectOption(i){
+answers[index]=i;
+document.getElementById("p"+index).classList.add("answered");
+}
+
+/* PALETTE */
+function createPalette(){
+let html="";
+for(let i=0;i<20;i++){
+html+=`<button class="qbtn" id="p${i}" onclick="go(${i})">${i+1}</button>`;
+}
+document.getElementById("palette").innerHTML=html;
+}
+
+/* NAV */
+function saveNext(){ if(index<19){index++;loadQuestion();} }
+function go(i){index=i;loadQuestion();}
+function markReview(){ document.getElementById("p"+index).classList.add("reviewed"); }
+
+/* SUBMIT */
+function submitExam(){
+
+clearInterval(timerInterval);
+
+document.getElementById("exam").style.display="none";
+document.getElementById("result").style.display="flex";
+
+let score=answers.filter((a,i)=>a==questions[i].a).length;
+
+let rec=JSON.parse(localStorage.getItem("results"))||[];
+rec.push({name:userName,prn:userPRN,email:userEmail,score});
+localStorage.setItem("results",JSON.stringify(rec));
+
+document.getElementById("resultCard").innerHTML=`
+<h2>Result</h2>
+<p><b>Name:</b> ${userName}</p>
+<p><b>PRN:</b> ${userPRN}</p>
+<p><b>Email:</b> ${userEmail}</p>
+<p><b>Score:</b> ${score}/20</p>
+<button onclick="goHome()">Back to Home</button>
+`;
+}
+
+/* ADMIN */
+function showAdmin(){
+if(document.getElementById("adminPass").value!=="admin@123"){
+alert("Wrong Password");return;
+}
+
+document.getElementById("login").style.display="none";
+document.getElementById("admin").style.display="flex";
+
+loadAdmin();
+}
+
+function loadAdmin(){
+let rec=JSON.parse(localStorage.getItem("results"))||[];
+let html="<table><tr><th>Name</th><th>PRN</th><th>Email</th><th>Score</th><th>Action</th></tr>";
+
+rec.forEach((r,i)=>{
+html+=`<tr>
+<td>${r.name}</td>
+<td>${r.prn}</td>
+<td>${r.email}</td>
+<td>${r.score}</td>
+<td><button class="deleteBtn" onclick="deleteRecord(${i})">Delete</button></td>
+</tr>`;
+});
+
+html+="</table>";
+document.getElementById("adminData").innerHTML=html;
+}
+
+function deleteRecord(i){
+let rec=JSON.parse(localStorage.getItem("results"))||[];
+rec.splice(i,1);
+localStorage.setItem("results",JSON.stringify(rec));
+loadAdmin();
+}
+
+</script>
+
+</body>
+</html>
+
